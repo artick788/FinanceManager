@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(FinanceManager DESCRIPTION "Manage your finances")
+project(FinanceManager VERSION 1.0.0 DESCRIPTION "Manage your finances")
 
 include(VelyraBuildUtils/VelyraBuildUtils.cmake)
 
@@ -7,7 +7,8 @@ if (CMAKE_BUILD_TYPE STREQUAL "Release")
     add_compile_definitions(SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_INFO)
 endif ()
 
-vl_find_or_fetch(VelyraAppFramework git@github.com:VelyraEngine/VelyraAppFramework.git v0.4)
+# https instead of ssh, so CI (which has no ssh key) can fetch it too
+vl_find_or_fetch(VelyraAppFramework https://github.com/VelyraEngine/VelyraAppFramework.git v0.4)
 
 set(FINANCE_MANAGER_HEADERS
     include/FinanceManager/FinanceManagerInclude.hpp
@@ -82,9 +83,8 @@ target_precompile_headers(FinanceManagerApp PRIVATE
     <VelyraAppFramework/AppData.hpp>
     <FinanceManager/Reports.hpp>
 )
-install(TARGETS FinanceManagerApp
-    RUNTIME DESTINATION bin
-)
+# Installs the app and describes its .deb, see VelyraBuildUtils/cmake/Packaging.cmake
+vl_package_app(TARGETS FinanceManagerApp GUI DISPLAY_NAME "Finance Manager" CATEGORIES Office Finance)
 
 set(FINANCE_MANAGER_TEST_SRC
     test/TestDate.cpp

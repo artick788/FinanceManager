@@ -26,7 +26,11 @@ namespace FinMgr {
 
         void addEntry(const Date& date, double amount);
 
-        void checkData();
+        /**
+         * @brief Sorts the entries and adds an entry with the default amount for every month after the newest entry
+         *        up to today
+         */
+        void checkData(const Date& today = getCurrentDate());
 
         void sortEntries();
 
@@ -43,7 +47,7 @@ namespace FinMgr {
         VL_GENERATE_JSON_SERIALIZER(MonthlyExpense, m_Name, defaultTransactionDay, defaultTransactionAmount, m_Entries);
 
     private:
-        void addMissingEntries();
+        void addMissingEntries(const Date& today);
 
         std::string m_Name;
         std::vector<MonthlyExpenseEntry> m_Entries;
@@ -63,7 +67,7 @@ namespace FinMgr {
 
         bool hasMonthlyExpense(const std::string& name) const;
 
-        void checkData();
+        void checkData(const Date& today = getCurrentDate());
 
         std::unordered_map<std::string, MonthlyExpense>& getMonthlyExpenses();
 

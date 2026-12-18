@@ -39,3 +39,9 @@
 
 # debug information files
 *.dwo
+
+# Build folders of the VelyraBuildUtils scripts (CI, install.sh, packages)
+build-ci/
+build-install/
+build-package/
+build-docker-*/

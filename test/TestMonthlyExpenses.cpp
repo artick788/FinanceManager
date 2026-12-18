@@ -3,6 +3,9 @@
 
 using namespace FinMgr;
 
+// The expected entries were written for April 2026, checkData adds entries up to this date instead of the current one
+const Date TODAY(20, 4, 2026);
+
 class TestMonthlyExpense: public ::testing::Test {
 
 };
@@ -80,7 +83,7 @@ TEST_F(TestMonthlyExpense, CheckDataEmpty) {
     expense.defaultTransactionAmount = 1200.0;
     
     // CheckData on empty list should not crash
-    expense.checkData();
+    expense.checkData(TODAY);
     
     auto& entries = expense.getEntries();
     EXPECT_EQ(entries.size(), 0);
@@ -96,7 +99,7 @@ TEST_F(TestMonthlyExpense, CheckDataSortsEntries) {
     entries.push_back({Date(15, 3, 2025), 1000.0});
     
     // CheckData should sort them
-    expense.checkData();
+    expense.checkData(TODAY);
 
     EXPECT_EQ(entries[0].date, Date(15, 1, 2025));
     EXPECT_EQ(entries[1].date, Date(15, 3, 2025));
@@ -112,7 +115,7 @@ TEST_F(TestMonthlyExpense, CheckDataAddsMissingEntriesSingleMonth) {
     expense.addEntry(Date(1, 2, 2026), 1200.0);
     
     // CheckData should add missing entry for March
-    expense.checkData();
+    expense.checkData(TODAY);
     
     auto& entries = expense.getEntries();
     ASSERT_EQ(entries.size(), 3);  // Feb, Mar, Apr
@@ -132,8 +135,8 @@ TEST_F(TestMonthlyExpense, CheckDataAddsMissingEntriesMultipleMonths) {
     // Add an entry from January 2026
     expense.addEntry(Date(15, 1, 2026), 1500.0);
     
-    // CheckData should add missing entries up to current date (April 2026)
-    expense.checkData();
+    // CheckData should add missing entries up to TODAY (April 2026)
+    expense.checkData(TODAY);
     
     auto& entries = expense.getEntries();
     ASSERT_EQ(entries.size(), 4);  // Jan, Feb, Mar, Apr
@@ -156,8 +159,8 @@ TEST_F(TestMonthlyExpense, CheckDataAddsMissingEntriesAcrossYears) {
     // Add an entry from November 2025
     expense.addEntry(Date(5, 11, 2025), 25.0);
     
-    // CheckData should add missing entries up to current date (April 2026)
-    expense.checkData();
+    // CheckData should add missing entries up to TODAY (April 2026)
+    expense.checkData(TODAY);
     
     auto& entries = expense.getEntries();
     ASSERT_EQ(entries.size(), 6);  // Nov, Dec, Jan, Feb, Mar, Apr
@@ -180,7 +183,7 @@ TEST_F(TestMonthlyExpense, CheckDataDoesNotAddDuplicates) {
     expense.addEntry(Date(1, 3, 2026), 1200.0);
     
     // CheckData should not add duplicates
-    expense.checkData();
+    expense.checkData(TODAY);
     
     auto& entries = expense.getEntries();
     ASSERT_EQ(entries.size(), 4);  // Jan, Feb, Mar, Apr (no duplicates)
@@ -196,7 +199,7 @@ TEST_F(TestMonthlyExpense, CheckDataWithDifferentAmounts) {
     expense.addEntry(Date(15, 2, 2026), 95.0);
     
     // CheckData should add missing entries with default amount
-    expense.checkData();
+    expense.checkData(TODAY);
     
     auto& entries = expense.getEntries();
     ASSERT_EQ(entries.size(), 4);  // Jan, Feb, Mar, Apr
@@ -285,7 +288,7 @@ TEST_F(TestMonthlyExpensesManager, CheckDataCallsAllExpenses) {
     utilities.addEntry(Date(10, 1, 2026), 150.0);
     
     // CheckData should process all expenses
-    manager.checkData();
+    manager.checkData(TODAY);
     
     auto& rentEntries = rent.getEntries();
     auto& utilEntries = utilities.getEntries();
@@ -306,7 +309,7 @@ TEST_F(TestMonthlyExpensesManager, CheckDataWithEmptyExpenses) {
     manager.createMonthlyExpense("Utilities", 10, 150.0);
     
     // Don't add any entries, just call checkData
-    manager.checkData();
+    manager.checkData(TODAY);
     
     // Should not crash and expenses should remain empty
     MonthlyExpense& rent = manager.getMonthlyExpense("Rent");
@@ -330,7 +333,7 @@ TEST_F(TestMonthlyExpensesManager, CheckDataSortsUnsortedData) {
     entries.push_back({Date(1, 2, 2026), 1200.0});
     
     // CheckData should sort and add missing entries
-    manager.checkData();
+    manager.checkData(TODAY);
     
     ASSERT_GE(entries.size(), 3);
     EXPECT_EQ(entries[0].date, Date(1, 1, 2026));

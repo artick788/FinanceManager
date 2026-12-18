@@ -12,9 +12,9 @@ namespace FinMgr {
         sortEntries();
     }
 
-    void MonthlyExpense::checkData() {
+    void MonthlyExpense::checkData(const Date& today) {
         sortEntries();
-        addMissingEntries();
+        addMissingEntries(today);
     }
 
     void MonthlyExpense::sortEntries() {
@@ -28,14 +28,13 @@ namespace FinMgr {
         return eraseElement(m_Entries, entry);
     }
 
-    void MonthlyExpense::addMissingEntries() {
+    void MonthlyExpense::addMissingEntries(const Date& today) {
         if (m_Entries.empty()) {
             return;
         }
 
         // Get the most recent date (last entry after sorting)
         Date lastDate = m_Entries.back().date;
-        Date currentDate = getCurrentDate();
 
         // Start from the next month after the last entry
         Date iterDate = lastDate;
@@ -43,7 +42,7 @@ namespace FinMgr {
         iterDate.day = defaultTransactionDay;
 
         // Add entries for each missing month
-        while (iterDate <= currentDate) {
+        while (iterDate <= today) {
             // Check if entry already exists for this date
             bool exists = false;
             for (const auto& entry : m_Entries) {
@@ -92,9 +91,9 @@ namespace FinMgr {
         return m_MonthlyExpenses;
     }
 
-    void MonthlyExpensesManager::checkData() {
+    void MonthlyExpensesManager::checkData(const Date& today) {
         for (auto &expense: m_MonthlyExpenses | std::views::values) {
-            expense.checkData();
+            expense.checkData(today);
         }
     }
 
