@@ -353,6 +353,27 @@ namespace FinMgr {
         return snapshot;
     }
 
+    SavingsGrowth savingsGrowth(const SavingsManager& manager, const Date& from, const Date& to) {
+        SavingsGrowth result;
+        for (const auto& record: manager.getSavingsRecords() | std::views::values) {
+            double start = record.initialAmount;
+            double end = record.initialAmount;
+            for (const auto& entry: record.getEntries()) {
+                if (entry.date <= from) {
+                    start = entry.actualState;
+                    end = entry.actualState;
+                }
+                else if (entry.date <= to) {
+                    end = entry.actualState;
+                    result.deposited += entry.expectedTransactionAmount;
+                }
+            }
+            result.startActual += start;
+            result.endActual += end;
+        }
+        return result;
+    }
+
     std::vector<RecurringExpense> currentRecurringExpenses(const MonthlyExpensesManager& manager, const Date& today) {
         std::vector<RecurringExpense> result;
         for (const auto& [name, expense]: manager.getMonthlyExpenses()) {

@@ -130,6 +130,25 @@ TEST(TestSavingsTrend, CarriesActualForwardAndSumsRecords) {
     EXPECT_DOUBLE_EQ(trend.expected[2], 170.0);
 }
 
+TEST(TestSavingsGrowth, ChangeSinceEndOfLastYear) {
+    SavingsManager manager;
+    manager.createSavingsRecord("A", 1000.0);
+    manager.createSavingsRecord("B", 500.0); // Opened this year, starts from its initial amount
+    manager.createSavingsRecord("C", 200.0); // No entries, stays at its initial amount
+    manager.getSavingsRecord("A").addEntry(Date(1, 11, 2025), 100.0, 1100.0);
+    manager.getSavingsRecord("A").addEntry(Date(1, 12, 2025), 100.0, 1250.0);
+    manager.getSavingsRecord("A").addEntry(Date(1, 2, 2026), 100.0, 1400.0);
+    manager.getSavingsRecord("A").addEntry(Date(1, 9, 2026), 100.0, 1600.0); // After the end of the period
+    manager.getSavingsRecord("B").addEntry(Date(1, 3, 2026), 50.0, 560.0);
+
+    const SavingsGrowth growth = savingsGrowth(manager, Date(31, 12, 2025), Date(30, 6, 2026));
+    EXPECT_DOUBLE_EQ(growth.startActual, 1250.0 + 500.0 + 200.0);
+    EXPECT_DOUBLE_EQ(growth.endActual, 1400.0 + 560.0 + 200.0);
+    EXPECT_DOUBLE_EQ(growth.growth(), 210.0);
+    EXPECT_DOUBLE_EQ(growth.deposited, 150.0);
+    EXPECT_DOUBLE_EQ(growth.gain(), 60.0);
+}
+
 TEST(TestCashFlow, IncomeMinusExpenses) {
     FinanceData data;
     data.wageManager.createWage("Job");

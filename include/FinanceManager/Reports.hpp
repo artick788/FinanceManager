@@ -228,6 +228,25 @@ namespace FinMgr {
 
     SavingsSnapshot currentSavings(const SavingsManager& manager);
 
+    struct SavingsGrowth {
+        double startActual = 0.0; // Sum of the actual state of every record at the start of the period
+        double endActual = 0.0;   // Sum of the actual state of every record at the end of the period
+        double deposited = 0.0;   // Sum of the expected transactions inside the period
+
+        double growth() const { return endActual - startActual; }
+
+        /**
+         * @brief The growth that does not come from deposits, e.g. interest or market gains
+         */
+        double gain() const { return growth() - deposited; }
+    };
+
+    /**
+     * @brief How much all savings changed in (from, to]. The state of a record at a date is its newest entry up to that
+     *        date, or its initial amount if there is none yet. Example: from 31/12/2025 to today gives this year so far.
+     */
+    SavingsGrowth savingsGrowth(const SavingsManager& manager, const Date& from, const Date& to);
+
     struct RecurringExpense {
         std::string name;
         double amount = 0.0; // Amount of the newest entry up to today, the default amount if there is none

@@ -183,6 +183,34 @@ namespace FinMgr {
              .detail = Ui::money(incomeThisYear) + " in, " + Ui::money(expensesThisYear) + " out"},
         };
         Ui::kpiRow("LongTerm", longTerm, 4);
+
+        // Savings growth since the end of last year, compared to the same point last year
+        const Date today = getCurrentDate();
+        const SavingsGrowth savedThisYear = savingsGrowth(m_Store.data.savingsManager, Date(31, 12, m_Today.year - 1), today);
+        const SavingsGrowth savedLastYear = savingsGrowth(m_Store.data.savingsManager, Date(31, 12, m_Today.year - 2),
+            Date(std::min(today.day, daysInMonth(today.month, today.year - 1)), today.month, today.year - 1));
+        const std::string lastYearLabel = std::to_string(m_Today.year - 1);
+        const std::string savedLabel = "Saved in " + std::to_string(m_Today.year);
+        const std::string gainLabel = "Savings gains " + std::to_string(m_Today.year);
+        const double savedShare = incomeThisYear > 0.0 ? savedThisYear.growth() / incomeThisYear : 0.0;
+        const double runway = averages.expenses > 0.0 ? savings.actual / averages.expenses : 0.0;
+        char runwayText[32];
+        std::snprintf(runwayText, sizeof(runwayText), "%.1f months", runway);
+
+        const Ui::Kpi savingsYear[] = {
+            {.label = savedLabel.c_str(), .value = Ui::signedMoney(savedThisYear.growth()),
+             .detail = Ui::signedMoney(savedLastYear.growth()) + " by this time in " + lastYearLabel,
+             .valueColor = savedThisYear.growth() >= 0.0 ? Theme::Positive : Theme::Negative},
+            {.label = gainLabel.c_str(), .value = Ui::signedMoney(savedThisYear.gain()),
+             .detail = "on top of " + Ui::money(savedThisYear.deposited) + " deposited",
+             .valueColor = savedThisYear.gain() >= 0.0 ? Theme::Positive : Theme::Negative},
+            {.label = "Income saved", .value = incomeThisYear > 0.0 ? Ui::percentage(savedShare) : "-",
+             .detail = "of your " + std::to_string(m_Today.year) + " income went to savings",
+             .valueColor = savedShare >= 0.0 ? Theme::Savings : Theme::Negative},
+            {.label = "Savings runway", .value = averages.expenses > 0.0 ? runwayText : "-",
+             .detail = "of average expenses covered by savings"},
+        };
+        Ui::kpiRow("SavingsYear", savingsYear, 4);
     }
 
     void DashboardPage::drawCashFlow() {
